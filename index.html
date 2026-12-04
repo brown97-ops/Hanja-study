@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>한자 학습장</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="core.js"></script>
+  <script defer src="decks/builtin.js"></script>
+  <script defer src="pad.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<div class="workspace">
+  <main>
+    <header><p class="eyebrow">MY HANJA NOTE</p><h1>한자 학습장</h1><p id="subtitle" class="muted">글자와 단어를 차근차근</p><span class="local-badge">기기 안에만 저장 · 서버 전송 없음</span></header>
+    <nav class="tabs" aria-label="학습 화면">
+      <button class="active" data-view="quiz" aria-pressed="true">퀴즈</button><button data-view="book" aria-pressed="false">단어장</button><button data-view="files" aria-pressed="false">파일·설정</button>
+    </nav>
+    <section class="set-box" aria-label="공부할 목록"><div class="row"><strong>공부할 목록</strong><span class="muted small">여러 개 선택 가능</span></div><div id="setButtons" class="set-buttons"></div></section>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <section id="quizView">
+      <div class="modes" aria-label="문제 유형">
+        <button class="active" data-mode="charMeaning" aria-pressed="true">낱글자: 한자 → 뜻·음</button><button data-mode="charHanja" aria-pressed="false">낱글자: 뜻·음 → 한자</button>
+        <button data-mode="wordReading" aria-pressed="false">단어: 한자 → 한글</button><button data-mode="wordHanja" aria-pressed="false">단어: 한글 → 한자</button>
+      </div>
+      <label class="checkbox"><input type="checkbox" id="wrongFirst"> 많이 틀린 항목부터 출제</label>
+      <div class="meta"><span id="number"></span><span id="score"></span></div><div class="progress"><div id="bar"></div></div>
+      <section class="card">
+        <div id="questionLabel" class="muted"></div><div id="question" class="question"></div><p id="questionMistakes" class="mistakes"></p>
+        <div id="answerDetails" class="answer-details" hidden></div>
+      </section>
+      <form id="answerForm"><label class="sr-only" for="answer">답 입력</label><input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="답을 입력해 줘"><div class="actions"><button type="button" id="show">정답 보기</button><button type="submit" class="primary" id="check">채점하기</button></div></form>
+      <div class="actions" id="manualActions" hidden><button id="wrong">틀렸어요</button><button id="right" class="primary">맞았어요</button></div>
+      <p id="message" class="message" aria-live="polite"></p><button id="next" class="primary wide" hidden>다음 문제</button><button id="restart" class="wide" hidden>새 10문제 시작</button>
+      <p class="footnote">정답 보기만으로 오답이 늘지는 않아. 채점하거나 ‘틀렸어요’를 누를 때만 기록해.</p>
+    </section>
+    <section id="bookView" hidden>
+      <div class="tabs"><button data-book="char" class="active" aria-pressed="true">낱글자</button><button data-book="word" aria-pressed="false">단어</button></div>
+      <div class="row wrap"><span id="bookStatus" class="muted"></span><label>정렬 <select id="bookSort"><option value="original">목록 순서</option><option value="wrong">오답 많은 순</option></select></label></div>
+      <div class="actions"><button id="allUnknown">전체 몰라요</button><button id="allKnown">전체 알아요</button></div><p class="footnote">알아요 항목은 퀴즈에서 제외돼. 분류 변경은 오답 횟수를 바꾸지 않아.</p>
+      <details class="distribution"><summary>오답 횟수 분포 · 활성 목록 합계</summary><div id="distribution"></div></details>
+      <div id="bookList" class="book-list"></div>
+    </section>
+    <section id="filesView" hidden>
+      <h2>단어장 파일</h2><p class="muted help">단어장과 웹사이트는 별개야. JSON을 여러 개 올리거나 폴더를 골라 추가할 수 있어. 같은 ID는 내용만 교체하고 기록은 유지해.</p>
+      <div class="actions wrap"><button id="importDecks">단어장 올리기</button><button id="importFolder">폴더에서 추가</button><button id="exportDecks">단어장 모두 내려받기</button></div>
+      <input id="deckFiles" class="file-input" type="file" accept=".json,application/json" multiple><input id="deckFolder" class="file-input" type="file" webkitdirectory multiple>
+      <div id="deckManager" class="deck-manager"></div>
+      <details class="help"><summary>파일 형식과 사용법</summary><p>한 단어장 파일에는 id, name, characters, words를 넣어 줘. 한자가 같으면 뜻·음·부수·풀이는 중복을 빼고 콤마로 합쳐져. 단어는 한자 표기를 기준으로 합쳐져.</p><p>내려받은 단어장을 복사해 새 ID와 이름으로 고치면 새 목록을 만들 수 있어. 기록을 이어 쓰려면 ID는 그대로 둬. 기록은 단어장 ID별로 분리돼.</p><button id="template">빈칸 채우기용 예제 내려받기</button><p>같은 한자를 여러 활성 목록에서 풀면 각 목록의 횟수가 1씩 올라가. 화면의 합계는 그 기록들을 더한 값이야. 비활성 목록은 바뀌지 않아.</p></details>
+      <hr><h2>학습 기록 백업</h2><p class="muted help">오답·시도 횟수와 알아요 기록은 단어장 파일에 들어가지 않아. 다른 브라우저나 사이트로 옮기기 전에 별도로 백업해 줘.</p>
+      <div class="actions"><button id="exportProgress">기록 내려받기</button><button id="importProgress">기록 올리기</button></div><input id="progressFile" class="file-input" type="file" accept=".json,application/json">
+      <p class="footnote">기록을 다시 올려도 횟수가 중복으로 더해지지 않아. 항목별 큰 횟수를 유지하고, 알아요는 더 최근 상태를 써. 브라우저 데이터 삭제·시크릿 모드에서는 기록이 사라질 수 있어.</p>
+      <hr><h2>한자 글꼴</h2><div class="settings-grid">
+        <label for="fontFamily">글꼴<select id="fontFamily"><option value="sans">고딕 · 기본</option><option value="serif">명조</option><option value="kai">해서 · 붓글씨 계열</option><option value="song">송체 · 바탕 계열</option><option value="custom">내 글꼴</option></select></label>
+        <label for="fontWeight">굵기<select id="fontWeight"><option value="300">얇게</option><option value="400">보통</option><option value="600">조금 굵게</option><option value="800">굵게</option></select></label>
+        <label for="fontSize">퀴즈 한자 크기 <output id="fontSizeValue">64</output>px<input id="fontSize" type="range" min="32" max="112" value="64"></label>
+      </div><button id="importFont">글꼴 파일 적용 (OTF·TTF·WOFF)</button><input id="fontFile" class="file-input" type="file" accept=".otf,.ttf,.woff,.woff2"><p class="footnote">기기에 설치된 글꼴만 사용해. 없는 글꼴·굵기는 대체될 수 있어. 직접 고른 글꼴 파일은 업로드되지 않고, 새로 열면 다시 골라야 해.</p>
+    </section>
+    <noscript>자바스크립트를 허용해야 학습장을 사용할 수 있어.</noscript>
+  </main>
+  <aside class="free-panel" aria-label="자유 필기판">
+    <div class="row"><h2>자유 필기판</h2><span class="pen-tag">PENCIL READY</span></div><p class="muted help">정답을 열거나 목록을 바꿔도 그대로 써 봐.</p>
+    <canvas id="freeCanvas" width="600" height="600" tabindex="0" aria-label="펜이나 손가락으로 쓰는 자유 필기판" writingsuggestions="false"></canvas>
+    <label class="slider">굵기<input id="penSize" type="range" min="1" max="28" value="7"><output id="penSizeValue">7</output></label>
+    <div class="writing-tools"><button id="pen" class="active" aria-pressed="true">펜</button><button id="fountain" aria-pressed="false">만년필</button><button id="eraser" aria-pressed="false">부분 지우개</button><button id="strokeEraser" aria-pressed="false">획 지우개</button><button id="undo">한 획 취소</button><button id="clearPad">모두 지우기</button></div>
+    <details class="pad-settings"><summary>필기판 크기</summary><label class="slider">너비<input id="padWidth" type="range" min="260" max="720" step="10" value="360"><output id="padWidthValue">360</output></label><label class="slider">높이<input id="padHeight" type="range" min="220" max="850" step="10" value="360"><output id="padHeightValue">360</output></label><p class="footnote">화면이 좁으면 너비가 화면에 맞춰져. 크기를 바꿔도 쓴 획은 남아.</p></details>
+  </aside>
+</div>
+</body>
+</html>

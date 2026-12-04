@@ -1,0 +1,5 @@
+node_modules/
+backups/
+*progress*.json
+*backup*.json
+.DS_Store
