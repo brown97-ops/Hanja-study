@@ -21,13 +21,32 @@
   if(typeof settings!=='object'||Array.isArray(settings))settings={};
   const bounded=(v,min,max,otherwise)=>Number.isFinite(Number(v))?Math.max(min,Math.min(max,Number(v))):otherwise;
   settings={fontFamily:['sans','serif','kai','song','custom'].includes(settings.fontFamily)?settings.fontFamily:'sans',fontWeight:['300','400','600','800'].includes(String(settings.fontWeight))?String(settings.fontWeight):'400',fontSize:bounded(settings.fontSize,32,112,64),padWidth:bounded(settings.padWidth,260,720,360),padHeight:bounded(settings.padHeight,220,850,360),penSize:bounded(settings.penSize,1,28,7),wrongFirst:!!settings.wrongFirst};
-  const fonts={sans:'-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif',serif:'"Songti TC","Songti SC","Noto Serif CJK KR","Batang",serif',kai:'"Kaiti TC","Kaiti SC","KaiTi","BiauKai",serif',song:'"STSong","SimSun","Songti TC",serif',custom:'"UserHanja","Songti TC",serif'};
+  const fonts={sans:'"HanjaSans",sans-serif',serif:'"HanjaSerif",serif',kai:'"HanjaKai",serif',song:'"HanjaHand",serif',custom:'"UserHanja","HanjaSerif",serif'};
+  const bundledFamilies={sans:'HanjaSans',serif:'HanjaSerif',kai:'HanjaKai',song:'HanjaHand'};
+  let requestedFont='';
+  async function checkFont(){
+    const selected=settings.fontFamily,family=bundledFamilies[selected],status=$('fontStatus');
+    if(!family){requestedFont='';status.textContent='직접 고른 글꼴을 적용해. 새로 열면 다시 선택해 줘.';return;}
+    if(requestedFont===selected)return;requestedFont=selected;
+    if(!document.fonts?.load){status.textContent='포함된 글꼴 파일을 사용해.';return;}
+    status.textContent='포함된 글꼴을 불러오는 중…';
+    try{
+      const loaded=await document.fonts.load('400 32px "'+family+'"','漢字强敎眞緖迹');
+      if(settings.fontFamily!==selected)return;
+      if(!loaded.length)throw Error('글꼴을 찾지 못했어.');
+      status.textContent='글꼴 준비 완료 · 아래 미리보기에서 모양을 확인해 줘.';
+    }catch{
+      if(settings.fontFamily!==selected)return;requestedFont='';
+      status.textContent='글꼴을 불러오지 못했어. 새로고침하거나, 로컬 파일이면 fonts 폴더도 함께 있는지 확인해 줘.';
+    }
+  }
   let customFont=null;
   function applySettings(){
     const s=document.documentElement.style;
     s.setProperty('--hanja-font',fonts[settings.fontFamily]);s.setProperty('--hanja-weight',settings.fontWeight);s.setProperty('--hanja-size',settings.fontSize+'px');s.setProperty('--pad-width',settings.padWidth+'px');s.setProperty('--pad-height',settings.padHeight+'px');
     for(const id of ['fontFamily','fontWeight','fontSize','padWidth','padHeight','penSize']){ $(id).value=settings[id];if($(id+'Value'))$(id+'Value').textContent=settings[id];}
     $('wrongFirst').checked=settings.wrongFirst;
+    checkFont();
   }
   applySettings();
   const pad=window.createHanjaPad($('freeCanvas'),{size:$('penSize'),pen:$('pen'),fountain:$('fountain'),eraser:$('eraser'),strokeEraser:$('strokeEraser'),undo:$('undo'),clear:$('clearPad')});

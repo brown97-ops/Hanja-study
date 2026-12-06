@@ -1,4 +1,11 @@
 const {test}=require('node:test');const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');const {boot,Element}=require('./dom-helper.cjs');
+test('기본 글꼴 네 개는 서로 다른 포함 글꼴을 선택하고 로딩 완료/실패 표시',async()=>{
+  const calls=[],ui=boot({},async descriptor=>{calls.push(descriptor);return [{}];});await Promise.resolve();
+  const families=new Set();for(const id of ['sans','serif','kai','song']){ui.ids.fontFamily.value=id;await ui.ids.fontFamily.dispatch('input');await Promise.resolve();families.add(ui.ctx.document.documentElement.style['--hanja-font']);assert.match(ui.ids.fontStatus.textContent,/준비 완료/);}
+  assert.equal(families.size,4);assert.equal(calls.length,4);assert.ok(calls.every(d=>/Hanja/.test(d)));
+  const failed=boot({},async()=>{throw Error('404');});await new Promise(setImmediate);assert.match(failed.ids.fontStatus.textContent,/불러오지 못했어/);
+  const dir=path.join(__dirname,'../fonts'),css=fs.readFileSync(path.join(dir,'fonts.css'),'utf8');assert.doesNotMatch(css,/local\(/);for(const [,file]of css.matchAll(/url\("\.\/([^\"]+)"\)/g)){const bytes=fs.readFileSync(path.join(dir,file));assert.equal(bytes.toString('ascii',0,4),'wOFF');}
+});
 test('앱 초기화/모드 전환, 한자→한글과 한글→한자 모두 부수·구성 표시',()=>{
   const ui=boot();assert.match(ui.ids.subtitle.textContent,/53개 낱글자/);
   for(const mode of ['charMeaning','charHanja','wordReading','wordHanja']){ui.mode(mode);ui.ids.show.click();assert.equal(ui.ids.answerDetails.hidden,false);assert.match(ui.ids.answerDetails.textContent,/부수/);assert.match(ui.ids.answerDetails.textContent,/글자 구성·풀이/);assert.equal(ui.ids.manualActions.hidden,false);}
@@ -13,7 +20,7 @@ test('정답 공개 뒤/포인터 해제 누락/크기 변경 후에도 필기 �
   stroke(1);assert.equal(own.strokeCount(),1);ui.mode('wordHanja');ui.ids.show.click();stroke(2);assert.equal(own.strokeCount(),2);stroke(3,false);stroke(4);assert.equal(own.strokeCount(),4);c.clientWidth=440;c.clientHeight=500;own.resize();assert.equal(own.strokeCount(),4);assert.equal(c.width,440);assert.equal(c.height,500);ui.ids.padWidth.value='520';ui.ids.padWidth.dispatch('input');assert.equal(ui.ctx.document.documentElement.style['--pad-width'],'520px');stroke(5);assert.equal(own.strokeCount(),5);
 });
 test('정적 자산 전부 존재, 단어장과 기록 분리, 외부 통신 코드 없음',()=>{
-  const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8');for(const [,file]of html.matchAll(/(?:src|href)="([^"]+)"/g))assert.ok(fs.existsSync(path.join(root,file)),file);
+  const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8');for(const [,file]of html.matchAll(/(?:src|href)="([^"]+)"/g))assert.ok(fs.existsSync(path.join(root,file.split('?')[0])),file);
   for(const name of ['app.js','core.js','pad.js'])assert.doesNotMatch(fs.readFileSync(path.join(root,name),'utf8'),/\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon/);
   assert.match(html,/connect-src 'none'/);const builtin=fs.readFileSync(path.join(root,'decks/builtin.js'),'utf8');assert.doesNotMatch(builtin,/"wrong"|"known"|"attempts"|"updatedAt"/);
 });

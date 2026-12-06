@@ -1,0 +1,27 @@
+/* Bundled SIL OFL fonts: see fonts/SOURCES.md and fonts/LICENSE-*.txt. */
+@font-face{font-family:"HanjaSans";font-style:normal;font-weight:400;font-display:swap;src:url("./sans-kr.woff") format("woff");unicode-range:U+654e,U+7dd6;}
+@font-face{font-family:"HanjaSerif";font-style:normal;font-weight:400;font-display:swap;src:url("./serif-kr.woff") format("woff");unicode-range:U+654e,U+7dd6;}
+@font-face{font-family:"HanjaSans";font-style:normal;font-weight:400;font-display:swap;src:url("./sans.woff") format("woff");}
+@font-face{font-family:"HanjaSerif";font-style:normal;font-weight:400;font-display:swap;src:url("./serif.woff") format("woff");}
+@font-face{font-family:"HanjaKai";font-style:normal;font-weight:400;font-display:swap;src:url("./kai.woff") format("woff");}
+@font-face{font-family:"HanjaHand";font-style:normal;font-weight:400;font-display:swap;src:url("./song.woff") format("woff");}
+@font-face{font-family:"HanjaSans";font-style:normal;font-weight:400;font-display:swap;src:url("./sans-49.woff") format("woff");unicode-range:U+7dd6;}
+@font-face{font-family:"HanjaSans";font-style:normal;font-weight:400;font-display:swap;src:url("./sans-54.woff") format("woff");unicode-range:U+771e;}
+@font-face{font-family:"HanjaSans";font-style:normal;font-weight:400;font-display:swap;src:url("./sans-70.woff") format("woff");unicode-range:U+654e;}
+@font-face{font-family:"HanjaSans";font-style:normal;font-weight:400;font-display:swap;src:url("./sans-105.woff") format("woff");unicode-range:U+8ff9;}
+@font-face{font-family:"HanjaSans";font-style:normal;font-weight:400;font-display:swap;src:url("./sans-107.woff") format("woff");unicode-range:U+5f3a;}
+@font-face{font-family:"HanjaSerif";font-style:normal;font-weight:400;font-display:swap;src:url("./serif-49.woff") format("woff");unicode-range:U+7dd6;}
+@font-face{font-family:"HanjaSerif";font-style:normal;font-weight:400;font-display:swap;src:url("./serif-54.woff") format("woff");unicode-range:U+771e;}
+@font-face{font-family:"HanjaSerif";font-style:normal;font-weight:400;font-display:swap;src:url("./serif-70.woff") format("woff");unicode-range:U+654e;}
+@font-face{font-family:"HanjaSerif";font-style:normal;font-weight:400;font-display:swap;src:url("./serif-105.woff") format("woff");unicode-range:U+8ff9;}
+@font-face{font-family:"HanjaSerif";font-style:normal;font-weight:400;font-display:swap;src:url("./serif-107.woff") format("woff");unicode-range:U+5f3a;}
+@font-face{font-family:"HanjaKai";font-style:normal;font-weight:400;font-display:swap;src:url("./kai-49.woff") format("woff");unicode-range:U+7dd6;}
+@font-face{font-family:"HanjaKai";font-style:normal;font-weight:400;font-display:swap;src:url("./kai-54.woff") format("woff");unicode-range:U+771e;}
+@font-face{font-family:"HanjaKai";font-style:normal;font-weight:400;font-display:swap;src:url("./kai-70.woff") format("woff");unicode-range:U+654e;}
+@font-face{font-family:"HanjaKai";font-style:normal;font-weight:400;font-display:swap;src:url("./kai-105.woff") format("woff");unicode-range:U+8ff9;}
+@font-face{font-family:"HanjaKai";font-style:normal;font-weight:400;font-display:swap;src:url("./kai-107.woff") format("woff");unicode-range:U+5f3a;}
+@font-face{font-family:"HanjaHand";font-style:normal;font-weight:400;font-display:swap;src:url("./song-49.woff") format("woff");unicode-range:U+7dd6;}
+@font-face{font-family:"HanjaHand";font-style:normal;font-weight:400;font-display:swap;src:url("./song-54.woff") format("woff");unicode-range:U+771e;}
+@font-face{font-family:"HanjaHand";font-style:normal;font-weight:400;font-display:swap;src:url("./song-70.woff") format("woff");unicode-range:U+654e;}
+@font-face{font-family:"HanjaHand";font-style:normal;font-weight:400;font-display:swap;src:url("./song-105.woff") format("woff");unicode-range:U+8ff9;}
+@font-face{font-family:"HanjaHand";font-style:normal;font-weight:400;font-display:swap;src:url("./song-107.woff") format("woff");unicode-range:U+5f3a;}
