@@ -3,8 +3,14 @@ test('기본 글꼴 네 개는 서로 다른 포함 글꼴을 선택하고 로�
   const calls=[],ui=boot({},async descriptor=>{calls.push(descriptor);return [{}];});await Promise.resolve();
   const families=new Set();for(const id of ['sans','serif','kai','song']){ui.ids.fontFamily.value=id;await ui.ids.fontFamily.dispatch('input');await Promise.resolve();families.add(ui.ctx.document.documentElement.style['--hanja-font']);assert.match(ui.ids.fontStatus.textContent,/준비 완료/);}
   assert.equal(families.size,4);assert.equal(calls.length,4);assert.ok(calls.every(d=>/Hanja/.test(d)));
-  const failed=boot({},async()=>{throw Error('404');});await new Promise(setImmediate);assert.match(failed.ids.fontStatus.textContent,/불러오지 못했어/);
+  const failed=boot({'hanja-study-settings-v2':{fontFamily:'kai'}},async()=>{throw Error('404');});await new Promise(setImmediate);assert.match(failed.ids.fontStatus.textContent,/불러오지 못했어/);
   const dir=path.join(__dirname,'../fonts'),css=fs.readFileSync(path.join(dir,'fonts.css'),'utf8');assert.doesNotMatch(css,/local\(/);for(const [,file]of css.matchAll(/url\("\.\/([^\"]+)"\)/g)){const bytes=fs.readFileSync(path.join(dir,file));assert.equal(bytes.toString('ascii',0,4),'wOFF');}
+});
+test('기본 글꼴은 별도 복원되고 붓글씨/손글씨와 명확히 다른 패밀리를 사용',async()=>{
+  const ui=boot();assert.equal(ui.ids.fontFamily.value,'default');assert.match(ui.ids.fontStatus.textContent,/기기의 기본/);
+  const initial=ui.ctx.document.documentElement.style['--hanja-font'];ui.ids.fontFamily.value='kai';await ui.ids.fontFamily.dispatch('input');const brush=ui.ctx.document.documentElement.style['--hanja-font'];assert.match(brush,/HanjaBrush/);
+  ui.ids.fontFamily.value='song';await ui.ids.fontFamily.dispatch('input');assert.doesNotMatch(ui.ctx.document.documentElement.style['--hanja-font'],/HanjaBrush/);
+  ui.ids.fontFamily.value='default';await ui.ids.fontFamily.dispatch('input');assert.equal(ui.ctx.document.documentElement.style['--hanja-font'],initial);
 });
 test('앱 초기화/모드 전환, 한자→한글과 한글→한자 모두 부수·구성 표시',()=>{
   const ui=boot();assert.match(ui.ids.subtitle.textContent,/53개 낱글자/);

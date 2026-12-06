@@ -14,3 +14,8 @@ for key in ['sans', 'serif', 'kai', 'song']:
     print(f'{key}: {len(cmap)} codepoints; missing built-in glyphs: {missing or "none"}')
     if missing:
         raise SystemExit(1)
+
+brush=TTFont(root/'fonts'/'yuji.woff').getBestCmap()
+missing=''.join(sorted(c for c in glyphs if ord(c) not in brush))
+assert set(missing)==set('娛强敎狀緖脫說'), missing
+print('Yuji Syuku: 232/239 glyphs; remaining 7 explicitly use bundled HanjaKai fallback')

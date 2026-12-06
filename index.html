@@ -7,11 +7,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>한자 학습장</title>
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="fonts/fonts.css?v=fonts-2">
   <script defer src="core.js"></script>
   <script defer src="decks/builtin.js"></script>
   <script defer src="pad.js"></script>
-  <script defer src="app.js?v=bundled-fonts-1"></script>
+  <script defer src="app.js?v=fonts-2"></script>
 </head>
 <body>
 <div class="workspace">
@@ -55,10 +55,11 @@
       <div class="actions"><button id="exportProgress">기록 내려받기</button><button id="importProgress">기록 올리기</button></div><input id="progressFile" class="file-input" type="file" accept=".json,application/json">
       <p class="footnote">기록을 다시 올려도 횟수가 중복으로 더해지지 않아. 항목별 큰 횟수를 유지하고, 알아요는 더 최근 상태를 써. 브라우저 데이터 삭제·시크릿 모드에서는 기록이 사라질 수 있어.</p>
       <hr><h2>한자 글꼴</h2><div class="settings-grid">
-        <label for="fontFamily">글꼴<select id="fontFamily"><option value="sans">고딕 · Noto Sans TC</option><option value="serif">명조 · Noto Serif TC</option><option value="kai">해서 · LXGW WenKai TC</option><option value="song">손글씨 · Iansui</option><option value="custom">내 글꼴</option></select></label>
+        <label for="fontFamily">글꼴<select id="fontFamily"><option value="default">기본 · 기기 기본 글꼴</option><option value="sans">고딕 · Noto Sans TC</option><option value="serif">명조 · Noto Serif TC</option><option value="kai">붓글씨 · Yuji Syuku</option><option value="song">손글씨 · Iansui</option><option value="custom">내 글꼴</option></select></label>
         <label for="fontWeight">굵기<select id="fontWeight"><option value="300">얇게</option><option value="400">보통</option><option value="600">조금 굵게</option><option value="800">굵게</option></select></label>
         <label for="fontSize">퀴즈 한자 크기 <output id="fontSizeValue">64</output>px<input id="fontSize" type="range" min="32" max="112" value="64"></label>
-      </div><p id="fontStatus" class="footnote" role="status"></p><p class="hanja" style="font-size:36px;line-height:1.6" aria-label="한자 글꼴 미리보기">永 漢 字 學 北 道<br>强 敎 眞 緖 迹</p><button id="importFont">글꼴 파일 적용 (OTF·TTF·WOFF)</button><input id="fontFile" class="file-input" type="file" accept=".otf,.ttf,.woff,.woff2"><p class="footnote">기본 글꼴 4개는 사이트에 포함돼 있어. 처음 고르면 로딩 시간이 조금 필요해. 기본 목록 239자는 모두 지원하며, 추가한 글자 중 미지원 글자는 대체될 수 있어. 보통 굵기가 원본이고 굵게는 브라우저가 보정하므로 ‘얇게’는 차이가 작을 수 있어. 직접 고른 글꼴은 업로드되지 않고, 새로 열면 다시 골라야 해.</p>
+      </div><p id="fontStatus" class="footnote" role="status"></p><p class="hanja" style="font-size:36px;line-height:1.6" aria-label="한자 글꼴 미리보기">永 漢 字 學 北 道<br>强 敎 眞 緖 迹</p><button id="importFont">글꼴 파일 적용 (OTF·TTF·WOFF)</button><input id="fontFile" class="file-input" type="file" accept=".otf,.ttf,.woff,.woff2"><p class="footnote">‘기본’은 기기 글꼴이고, 나머지 4개는 사이트에 포함돼 있어. 처음 고르면 로딩 시간이 조금 필요해. 기본 목록 239자는 보완 글꼴을 포함해 모두 지원하며, 추가한 글자 중 미지원 글자는 대체될 수 있어. 보통 굵기가 원본이고 굵게는 브라우저가 보정하므로 ‘얇게’는 차이가 작을 수 있어. 직접 고른 글꼴은 업로드되지 않고, 새로 열면 다시 골라야 해.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;border:1px solid var(--line);padding:12px;border-radius:10px"><div><small>붓글씨 · Yuji Syuku</small><p style="font-family:HanjaBrush,HanjaKai,serif;font-size:32px;font-weight:400;margin:8px 0">永 漢 字 學 北 道</p></div><div><small>손글씨 · Iansui</small><p style="font-family:HanjaHand,serif;font-size:32px;font-weight:400;margin:8px 0">永 漢 字 學 北 道</p></div></div>
     </section>
     <noscript>자바스크립트를 허용해야 학습장을 사용할 수 있어.</noscript>
   </main>

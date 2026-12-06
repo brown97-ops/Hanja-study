@@ -1,4 +1,5 @@
 /* Bundled SIL OFL fonts: see fonts/SOURCES.md and fonts/LICENSE-*.txt. */
+@font-face{font-family:"HanjaBrush";font-style:normal;font-weight:400;font-display:swap;src:url("./yuji.woff") format("woff");}
 @font-face{font-family:"HanjaSans";font-style:normal;font-weight:400;font-display:swap;src:url("./sans-kr.woff") format("woff");unicode-range:U+654e,U+7dd6;}
 @font-face{font-family:"HanjaSerif";font-style:normal;font-weight:400;font-display:swap;src:url("./serif-kr.woff") format("woff");unicode-range:U+654e,U+7dd6;}
 @font-face{font-family:"HanjaSans";font-style:normal;font-weight:400;font-display:swap;src:url("./sans.woff") format("woff");}

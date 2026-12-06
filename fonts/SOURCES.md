@@ -1,5 +1,11 @@
 # Bundled Hanja fonts
 
+## Font selection update
+
+The original device-default font is now a separate `default` option. The brush option (`kai`, retained for saved-setting compatibility) now uses **Yuji Syuku** rather than LXGW WenKai TC. Iansui and LXGW WenKai are both derived from Klee One, which made their appearance too similar. Yuji Syuku uses a different brush-calligraphy design. Upstream source: https://github.com/Kinutafontfactory/Yuji . Binary: Fontsource `fonts/google/yuji-syuku/files/yuji-syuku-japanese-400-normal.woff`, unmodified, SIL OFL 1.1 (LICENSE-yuji-syuku.txt).
+
+Yuji supports 232/239 built-in Hanja. The remaining 娛强敎狀緖脫說 use the existing bundled HanjaKai as an explicit fallback; no glyphs are replaced by Japanese variants. Shapes of supported characters follow the upstream font design, which may differ by region. The two options are now labelled Brush / Handwriting instead of implying that Klee derivatives have very different designs.
+
 Except for the two explicitly documented Korean-variant supplements below, font files are redistributed unmodified from Fontsource's Google Fonts packages under SIL OFL 1.1. License files are included alongside the fonts. No external font service is used at runtime.
 
 | UI key | Family | Source blob SHA |

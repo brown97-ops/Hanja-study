@@ -20,12 +20,13 @@
   let settings=read(keys.settings,{})||{};
   if(typeof settings!=='object'||Array.isArray(settings))settings={};
   const bounded=(v,min,max,otherwise)=>Number.isFinite(Number(v))?Math.max(min,Math.min(max,Number(v))):otherwise;
-  settings={fontFamily:['sans','serif','kai','song','custom'].includes(settings.fontFamily)?settings.fontFamily:'sans',fontWeight:['300','400','600','800'].includes(String(settings.fontWeight))?String(settings.fontWeight):'400',fontSize:bounded(settings.fontSize,32,112,64),padWidth:bounded(settings.padWidth,260,720,360),padHeight:bounded(settings.padHeight,220,850,360),penSize:bounded(settings.penSize,1,28,7),wrongFirst:!!settings.wrongFirst};
-  const fonts={sans:'"HanjaSans",sans-serif',serif:'"HanjaSerif",serif',kai:'"HanjaKai",serif',song:'"HanjaHand",serif',custom:'"UserHanja","HanjaSerif",serif'};
-  const bundledFamilies={sans:'HanjaSans',serif:'HanjaSerif',kai:'HanjaKai',song:'HanjaHand'};
+  settings={fontFamily:['default','sans','serif','kai','song','custom'].includes(settings.fontFamily)?settings.fontFamily:'default',fontWeight:['300','400','600','800'].includes(String(settings.fontWeight))?String(settings.fontWeight):'400',fontSize:bounded(settings.fontSize,32,112,64),padWidth:bounded(settings.padWidth,260,720,360),padHeight:bounded(settings.padHeight,220,850,360),penSize:bounded(settings.penSize,1,28,7),wrongFirst:!!settings.wrongFirst};
+  const fonts={default:'-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif',sans:'"HanjaSans",sans-serif',serif:'"HanjaSerif",serif',kai:'"HanjaBrush","HanjaKai",serif',song:'"HanjaHand",serif',custom:'"UserHanja","HanjaSerif",serif'};
+  const bundledFamilies={sans:'HanjaSans',serif:'HanjaSerif',kai:'HanjaBrush',song:'HanjaHand'};
   let requestedFont='';
   async function checkFont(){
     const selected=settings.fontFamily,family=bundledFamilies[selected],status=$('fontStatus');
+    if(selected==='default'){requestedFont='';status.textContent='기본 · 이 기기의 기본 한자 글꼴을 사용해. 별도 다운로드는 없어.';return;}
     if(!family){requestedFont='';status.textContent='직접 고른 글꼴을 적용해. 새로 열면 다시 선택해 줘.';return;}
     if(requestedFont===selected)return;requestedFont=selected;
     if(!document.fonts?.load){status.textContent='포함된 글꼴 파일을 사용해.';return;}
@@ -34,7 +35,7 @@
       const loaded=await document.fonts.load('400 32px "'+family+'"','漢字强敎眞緖迹');
       if(settings.fontFamily!==selected)return;
       if(!loaded.length)throw Error('글꼴을 찾지 못했어.');
-      status.textContent='글꼴 준비 완료 · 아래 미리보기에서 모양을 확인해 줘.';
+      status.textContent='글꼴 준비 완료 · 아래 미리보기에서 모양을 확인해 줘.'+(selected==='kai'?' 원본에 없는 娛强敎狀緖脫說 7자는 보완 글꼴로 표시해.':'');
     }catch{
       if(settings.fontFamily!==selected)return;requestedFont='';
       status.textContent='글꼴을 불러오지 못했어. 새로고침하거나, 로컬 파일이면 fonts 폴더도 함께 있는지 확인해 줘.';
@@ -50,10 +51,10 @@
   }
   applySettings();
   const pad=window.createHanjaPad($('freeCanvas'),{size:$('penSize'),pen:$('pen'),fountain:$('fountain'),eraser:$('eraser'),strokeEraser:$('strokeEraser'),undo:$('undo'),clear:$('clearPad')});
-  for(const id of ['fontFamily','fontWeight','fontSize','padWidth','padHeight','penSize'])$(id).addEventListener('input',()=>{
+  for(const id of ['fontFamily','fontWeight','fontSize','padWidth','padHeight','penSize']){const updateSetting=()=>{
     settings[id]=['fontFamily','fontWeight'].includes(id)?$(id).value:Number($(id).value);applySettings();pad.resize();store(keys.settings,settings);
     if(id==='fontFamily'&&settings.fontFamily==='custom'&&!customFont)tell('내 글꼴을 쓰려면 아래 ‘글꼴 파일 적용’에서 파일을 골라 줘.');
-  });
+  };$(id).addEventListener('input',updateSetting);if(['fontFamily','fontWeight'].includes(id))$(id).addEventListener('change',updateSetting);}
   const modes={charMeaning:{type:'char',label:'이 한자의 뜻과 음은?',manual:false,question:i=>i.hanja,answer:i=>i.meaning},charHanja:{type:'char',label:'이 뜻·음에 맞는 한자는?',manual:true,question:i=>i.meaning||'뜻·음 미등록',answer:i=>i.hanja},wordReading:{type:'word',label:'이 한자 단어를 한글로 쓰면?',manual:false,question:i=>i.hanja,answer:i=>i.reading},wordHanja:{type:'word',label:'이 단어를 한자로 쓰면?',manual:true,question:i=>i.reading,answer:i=>i.hanja}};
   let view='quiz',mode='charMeaning',bookType='char',quiz=[],index=0,score=0,revealed=false,judged=false;
   const deckName=id=>model.decks.find(d=>d.id===id)?.name||model.progress.decks[id]?.name||id;
