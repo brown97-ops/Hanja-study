@@ -50,9 +50,9 @@
         if(data[type]!=null&&(typeof data[type]!=='object'||Array.isArray(data[type])))throw Error('학습 기록 형식을 확인해 줘.');
         for(const [key,value] of Object.entries(data[type]||{})){
           if(++count>50000||!key||key.length>100||![...key].every(c=>glyph.test(c))||(type==='char'&&[...key].length!==1)||!value||typeof value!=='object')throw Error('학습 기록 항목이 잘못됐어.');
-          for(const field of ['wrong','attempts','updatedAt'])if(value[field]!=null&&(!Number.isSafeInteger(value[field])||value[field]<0))throw Error('오답 횟수나 기록 시간이 잘못됐어.');
+          for(const field of ['wrong','attempts','updatedAt','wrongResetAt'])if(value[field]!=null&&(!Number.isSafeInteger(value[field])||value[field]<0))throw Error('오답 횟수나 기록 시간이 잘못됐어.');
           if(value.known!=null&&typeof value.known!=='boolean')throw Error('알아요 기록은 true 또는 false여야 해.');
-          deck[type][key]={known:!!value.known,wrong:counter(value.wrong),attempts:counter(value.attempts),updatedAt:counter(value.updatedAt)};
+          deck[type][key]={known:!!value.known,wrong:counter(value.wrong),attempts:counter(value.attempts),updatedAt:counter(value.updatedAt),wrongResetAt:counter(value.wrongResetAt)};
         }
       }
       decks[id]=deck;
@@ -93,8 +93,18 @@
       for(const id of current?.sources||[]){
         let deck=this.progress.decks[id];if(!deck)deck=this.progress.decks[id]={name:this.decks.find(d=>d.id===id).name,char:Object.create(null),word:Object.create(null)};
         const prev=this.record(id,type,item.hanja);
-        deck[type][item.hanja]={known,wrong:Math.min(Number.MAX_SAFE_INTEGER,prev.wrong+(attempt&&!known?1:0)),attempts:Math.min(Number.MAX_SAFE_INTEGER,prev.attempts+(attempt?1:0)),updatedAt:Date.now()};
+        deck[type][item.hanja]={known,wrong:Math.min(Number.MAX_SAFE_INTEGER,prev.wrong+(attempt&&!known?1:0)),attempts:Math.min(Number.MAX_SAFE_INTEGER,prev.attempts+(attempt?1:0)),updatedAt:Date.now(),wrongResetAt:prev.wrongResetAt||0};
       }
+    }
+    resetWrong(ids=[...this.active],type=null){
+      if(type!==null&&!['char','word'].includes(type))throw Error('잘못된 항목 종류');
+      let changed=0;
+      for(const id of ids){const deck=this.progress.decks[id];if(!deck)continue;
+        for(const kind of type?[type]:['char','word'])for(const record of Object.values(deck[kind])){
+          record.wrong=0;record.wrongResetAt=Math.max(Date.now(),(record.wrongResetAt||0)+1);changed++;
+        }
+      }
+      return changed;
     }
     importProgress(raw){
       const incoming=validateProgress(raw);
@@ -103,7 +113,9 @@
         const old=this.progress.decks[id];
         for(const type of ['char','word'])for(const [key,next] of Object.entries(data[type])){
           const prev=old[type][key];if(!prev){old[type][key]=next;continue;}
-          old[type][key]={known:next.updatedAt>prev.updatedAt?next.known:prev.known,wrong:Math.max(prev.wrong,next.wrong),attempts:Math.max(prev.attempts,next.attempts),updatedAt:Math.max(prev.updatedAt,next.updatedAt)};
+          const previousReset=prev.wrongResetAt||0,nextReset=next.wrongResetAt||0;
+          const wrong=nextReset>previousReset?next.wrong:nextReset<previousReset?prev.wrong:Math.max(prev.wrong,next.wrong);
+          old[type][key]={known:next.updatedAt>prev.updatedAt?next.known:prev.known,wrong,attempts:Math.max(prev.attempts,next.attempts),updatedAt:Math.max(prev.updatedAt,next.updatedAt),wrongResetAt:Math.max(previousReset,nextReset)};
         }
       }
     }

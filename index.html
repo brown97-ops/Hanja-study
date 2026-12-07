@@ -8,10 +8,10 @@
   <title>한자 학습장</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="fonts/fonts.css?v=fonts-2">
-  <script defer src="core.js"></script>
+  <script defer src="core.js?v=mistakes-1"></script>
   <script defer src="decks/builtin.js"></script>
   <script defer src="pad.js"></script>
-  <script defer src="app.js?v=fonts-2"></script>
+  <script defer src="app.js?v=mistakes-1"></script>
 </head>
 <body>
 <div class="workspace">
@@ -30,7 +30,7 @@
       <label class="checkbox"><input type="checkbox" id="wrongFirst"> 많이 틀린 항목부터 출제</label>
       <div class="meta"><span id="number"></span><span id="score"></span></div><div class="progress"><div id="bar"></div></div>
       <section class="card">
-        <div id="questionLabel" class="muted"></div><div id="question" class="question"></div><p id="questionMistakes" class="mistakes"></p>
+        <div id="questionLabel" class="muted"></div><div id="question" class="question"></div><p id="questionMistakes" class="mistakes" hidden></p>
         <div id="answerDetails" class="answer-details" hidden></div>
       </section>
       <form id="answerForm"><label class="sr-only" for="answer">답 입력</label><input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="답을 입력해 줘"><div class="actions"><button type="button" id="show">정답 보기</button><button type="submit" class="primary" id="check">채점하기</button></div></form>
@@ -41,7 +41,7 @@
     <section id="bookView" hidden>
       <div class="tabs"><button data-book="char" class="active" aria-pressed="true">낱글자</button><button data-book="word" aria-pressed="false">단어</button></div>
       <div class="row wrap"><span id="bookStatus" class="muted"></span><label>정렬 <select id="bookSort"><option value="original">목록 순서</option><option value="wrong">오답 많은 순</option></select></label></div>
-      <div class="actions"><button id="allUnknown">전체 몰라요</button><button id="allKnown">전체 알아요</button></div><p class="footnote">알아요 항목은 퀴즈에서 제외돼. 분류 변경은 오답 횟수를 바꾸지 않아.</p>
+      <div class="actions"><button id="allUnknown">전체 몰라요</button><button id="allKnown">전체 알아요</button></div><button id="resetWrong" class="wide">활성 목록 오답 초기화</button><p class="footnote">알아요 항목은 퀴즈에서 제외돼. 분류 변경은 오답 횟수를 바꾸지 않아. 오답 초기화는 활성 목록의 현재 종류(낱글자/단어)에만 적용돼.</p>
       <details class="distribution"><summary>오답 횟수 분포 · 활성 목록 합계</summary><div id="distribution"></div></details>
       <div id="bookList" class="book-list"></div>
     </section>
@@ -52,7 +52,7 @@
       <div id="deckManager" class="deck-manager"></div>
       <details class="help"><summary>파일 형식과 사용법</summary><p>한 단어장 파일에는 id, name, characters, words를 넣어 줘. 한자가 같으면 뜻·음·부수·풀이는 중복을 빼고 콤마로 합쳐져. 단어는 한자 표기를 기준으로 합쳐져.</p><p>내려받은 단어장을 복사해 새 ID와 이름으로 고치면 새 목록을 만들 수 있어. 기록을 이어 쓰려면 ID는 그대로 둬. 기록은 단어장 ID별로 분리돼.</p><button id="template">빈칸 채우기용 예제 내려받기</button><p>같은 한자를 여러 활성 목록에서 풀면 각 목록의 횟수가 1씩 올라가. 화면의 합계는 그 기록들을 더한 값이야. 비활성 목록은 바뀌지 않아.</p></details>
       <hr><h2>학습 기록 백업</h2><p class="muted help">오답·시도 횟수와 알아요 기록은 단어장 파일에 들어가지 않아. 다른 브라우저나 사이트로 옮기기 전에 별도로 백업해 줘.</p>
-      <div class="actions"><button id="exportProgress">기록 내려받기</button><button id="importProgress">기록 올리기</button></div><input id="progressFile" class="file-input" type="file" accept=".json,application/json">
+      <div class="actions"><button id="exportProgress">기록 내려받기</button><button id="importProgress">기록 올리기</button></div><input id="progressFile" class="file-input" type="file" accept=".json,application/json"><button id="resetAllWrong" class="wide">모든 단어장 · 낱글자·단어 오답 초기화</button><p class="footnote">이 버튼은 비활성·제거한 목록의 보관 기록까지 포함해 오답 횟수만 초기화해. 알아요/몰라요와 시도 횟수는 유지돼.</p>
       <p class="footnote">기록을 다시 올려도 횟수가 중복으로 더해지지 않아. 항목별 큰 횟수를 유지하고, 알아요는 더 최근 상태를 써. 브라우저 데이터 삭제·시크릿 모드에서는 기록이 사라질 수 있어.</p>
       <hr><h2>한자 글꼴</h2><div class="settings-grid">
         <label for="fontFamily">글꼴<select id="fontFamily"><option value="default">기본 · 기기 기본 글꼴</option><option value="sans">고딕 · Noto Sans TC</option><option value="serif">명조 · Noto Serif TC</option><option value="kai">붓글씨 · Yuji Syuku</option><option value="song">손글씨 · Iansui</option><option value="custom">내 글꼴</option></select></label>

@@ -71,11 +71,11 @@
     quiz=pool.slice(0,10);index=0;score=0;render();
   }
   function render(){
-    revealed=false;judged=false;$('answerDetails').replaceChildren();$('answerDetails').hidden=true;$('manualActions').hidden=true;$('next').hidden=true;$('restart').hidden=true;$('message').textContent='';$('message').className='message';$('answer').value='';
+    revealed=false;judged=false;$('questionMistakes').hidden=true;$('questionMistakes').textContent='';$('answerDetails').replaceChildren();$('answerDetails').hidden=true;$('manualActions').hidden=true;$('next').hidden=true;$('restart').hidden=true;$('message').textContent='';$('message').className='message';$('answer').value='';
     const cfg=modes[mode],item=quiz[index];$('score').textContent='정답 '+score+'개';$('number').textContent=quiz.length?(index+1)+' / '+quiz.length:'0 / 0';$('bar').style.width=(quiz.length?index/quiz.length*100:100)+'%';
     $('answerForm').hidden=!item;$('answer').hidden=cfg.manual;$('check').hidden=cfg.manual;$('show').hidden=false;
-    if(!item){$('questionLabel').textContent='';$('question').textContent=model.active.size?'출제할 항목이 없어':'목록을 선택해 줘';$('question').className='question korean';$('questionMistakes').textContent='알아요 항목은 제외되고, 뜻·음 없는 낱글자도 출제되지 않아.';$('restart').hidden=false;return;}
-    $('questionLabel').textContent=cfg.label;$('question').textContent=cfg.question(item);$('question').className='question'+(cfg.manual?' korean':' hanja');$('questionMistakes').textContent=mistakes(item,cfg.type);
+    if(!item){$('questionLabel').textContent='';$('question').textContent=model.active.size?'출제할 항목이 없어':'목록을 선택해 줘';$('question').className='question korean';$('message').textContent='알아요 항목은 제외되고, 뜻·음 없는 낱글자도 출제되지 않아.';$('restart').hidden=false;return;}
+    $('questionLabel').textContent=cfg.label;$('question').textContent=cfg.question(item);$('question').className='question'+(cfg.manual?' korean':' hanja');
     $('answer').placeholder=cfg.type==='char'?'예: 풀 해':'한글 읽기를 입력해 줘';
     // No forced focus: iPad Scribble must not steal the Pencil when a new question opens.
   }
@@ -92,7 +92,7 @@
     $('score').textContent='정답 '+score+'개';$('message').className='message '+(ok?'correct':'wrong');$('message').textContent=ok?'정답 · 알아요로 저장':'오답 1회씩 기록 · 몰라요로 저장';$('questionMistakes').textContent=mistakes(item,cfg.type);$('manualActions').hidden=true;continueButtons();
   }
   function reveal(check){
-    if(revealed||!quiz[index])return;const cfg=modes[mode],item=quiz[index];revealed=true;pad.release();$('answer').blur();showDetails(item,cfg);$('answerForm').hidden=true;
+    if(revealed||!quiz[index])return;const cfg=modes[mode],item=quiz[index];revealed=true;pad.release();$('answer').blur();showDetails(item,cfg);$('answerForm').hidden=true;$('questionMistakes').textContent=mistakes(item,cfg.type);$('questionMistakes').hidden=false;
     if(cfg.manual){$('manualActions').hidden=false;$('message').textContent='직접 쓴 답과 비교해서 골라 줘.';}
     else if(check)grade(C.answerMatches($('answer').value,cfg.answer(item)));
     else{$('message').textContent='내 답과 비교해서 골라 줘. 아직 횟수에는 반영하지 않았어.';$('manualActions').hidden=false;}
@@ -103,6 +103,7 @@
   function renderBook(){
     let items=model.items(bookType);if($('bookSort').value==='wrong')items.sort((a,b)=>model.status(b,bookType).wrong-model.status(a,bookType).wrong);
     const known=items.filter(i=>model.status(i,bookType).known).length;$('bookStatus').textContent='알아요 '+known+' / '+items.length+' · 몰라요 '+(items.length-known);
+    $('resetWrong').textContent='활성 목록 · '+(bookType==='char'?'낱글자':'단어')+' 오답 초기화';
     $('bookList').replaceChildren(...items.map(item=>{
       const status=model.status(item,bookType),row=node('div','book-item'+(status.known?' is-known':'')),title=node('div','');title.append(node('span','book-title hanja',item.hanja),node('span','book-reading',bookType==='char'?item.meaning||'뜻·음 미등록':item.reading));
       const actions=node('div','book-actions');for(const [label,value] of [['몰라요',false],['알아요',true]]){const b=button(label,()=>{model.set(item,bookType,value);store(keys.progress,model.exportProgress());renderBook();reset();},status.known===value?(value?'known-selected':'unknown-selected'):'');b.setAttribute('aria-pressed',status.known===value);actions.append(b);}
@@ -114,6 +115,15 @@
   for(const b of document.querySelectorAll('[data-book]'))b.addEventListener('click',()=>{bookType=b.dataset.book;for(const x of document.querySelectorAll('[data-book]')){x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',x===b);}renderBook();});
   function bulk(value){const items=model.items(bookType);if(!items.length)return;if(!confirm('활성 목록의 '+items.length+'개를 전부 '+(value?'알아요':'몰라요')+'로 바꿀까? 오답 횟수는 유지돼.'))return;for(const item of items)model.set(item,bookType,value);store(keys.progress,model.exportProgress());renderBook();reset();}
   $('allKnown').addEventListener('click',()=>bulk(true));$('allUnknown').addEventListener('click',()=>bulk(false));
+  function resetMistakes(all=false){
+    const ids=all?Object.keys(model.progress.decks):[...model.active],type=all?null:bookType;
+    const scope=all?'저장된 모든 단어장의 낱글자·단어':ids.map(deckName).join(', ')+'의 '+(type==='char'?'낱글자':'단어');
+    if(!ids.length){tell('초기화할 목록이 없어.');return;}
+    if(!confirm(scope+' 오답 횟수를 0으로 초기화할까? 알아요/몰라요와 시도 횟수는 유지돼. 초기화한 횟수는 예전 백업을 합쳐도 자동 복원되지 않아.'))return;
+    const next=new C.Model(model.decks,[...model.active],model.exportProgress());next.resetWrong(ids,type);
+    if(!store(keys.progress,next.exportProgress()))return;model=next;reset();renderBook();tell(scope+' 오답 횟수를 초기화했어. 알아요/몰라요는 그대로야.');
+  }
+  $('resetWrong').addEventListener('click',()=>resetMistakes(false));$('resetAllWrong').addEventListener('click',()=>resetMistakes(true));
   for(const b of document.querySelectorAll('[data-view]'))b.addEventListener('click',()=>{view=b.dataset.view;for(const x of document.querySelectorAll('[data-view]')){x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',x===b);}for(const name of ['quiz','book','files'])$(name+'View').hidden=view!==name;if(view==='book')renderBook();if(view==='files')renderManager();pad.release();});
   function download(filename,data){const blob=new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=node('a','');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
   function renderManager(){
